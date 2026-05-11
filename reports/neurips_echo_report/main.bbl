@@ -1,0 +1,34 @@
+\begin{thebibliography}{5}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[{Cartesia AI}(2025)]{cartesiahnet}
+{Cartesia AI}.
+\newblock H-net checkpoints.
+\newblock \url{https://huggingface.co/cartesia-ai/hnet_1stage_L}, 2025.
+
+\bibitem[{CodeParrot}(2021)]{codeparrotclean}
+{CodeParrot}.
+\newblock Codeparrot clean.
+\newblock \url{https://huggingface.co/datasets/codeparrot/codeparrot-clean},
+  2021.
+
+\bibitem[{DDRG}(2024)]{ddrgmathformulas}
+{DDRG}.
+\newblock Math formulas dataset.
+\newblock \url{https://huggingface.co/datasets/ddrg/math_formulas}, 2024.
+
+\bibitem[Eldan and Li(2023)]{eldan2023tinystories}
+Ronen Eldan and Yuanzhi Li.
+\newblock Tinystories: How small can language models be and still speak
+  coherent english?, 2023.
+
+\bibitem[Hwang et~al.(2025)Hwang, Wang, and Gu]{hwang2025dynamic}
+Sukjun Hwang, Brandon Wang, and Albert Gu.
+\newblock Dynamic chunking for end-to-end hierarchical sequence modeling.
+\newblock \emph{arXiv preprint arXiv:2507.07955}, 2025.
+
+\end{thebibliography}

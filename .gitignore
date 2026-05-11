@@ -1,3 +1,5 @@
+CHANGELOG.md
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[codz]
@@ -216,3 +218,16 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Project data artifacts
+data/raw/
+data/interim/
+data/processed/
+reports/data/generated/
+reports/training/generated/
+models/
+checkpoints/
+runs/
+
+# Local conda activation helpers
+.conda/

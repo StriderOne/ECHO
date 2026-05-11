@@ -1,0 +1,191 @@
+\documentclass{article}
+
+\usepackage{neurips_2026}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage{xcolor}
+
+\title{Entropy-Conditioned Adaptive Compute for Pretrained H-Net}
+
+\author{Anonymous Authors}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+We study whether a lightweight entropy-conditioned head can improve a pretrained hierarchical byte-level language model by predicting a local compression parameter $N$. The original goal was to use this prediction to control H-Net's dynamic chunking and routing mechanism. Across a sequence of post-hoc routing interventions, we found that direct control of chunk boundaries was either too weak to affect validation metrics or strong enough to disrupt the pretrained segmentation policy. As a practical fallback, we introduce a residual-compute variant in which the predicted $N$ gates a small output-logit adapter while leaving native H-Net routing unchanged. On a 75 MiB three-domain byte-level corpus, the final v18 checkpoint improves paired held-out validation loss by $0.01179$ and BPB by $0.01701$ over the fine-tuned H-Net baseline at 19k steps; a 5000-sample bootstrap gives a 95\% confidence interval of $[-0.01280,-0.01079]$ for the loss difference. These results support the usefulness of entropy-conditioned adaptive compute, but do not constitute evidence that post-hoc dynamic chunking improves a pretrained H-Net.
+\end{abstract}
+
+\section{Introduction}
+
+Hierarchical byte-level language models promise to remove fixed tokenization while retaining the efficiency benefits of compressed internal sequences. H-Net~\citep{hwang2025dynamic} does this through learned dynamic chunking: a router predicts boundaries, a smoothing/dechunking mechanism propagates uncertain routing decisions, and an auxiliary ratio loss encourages a desired downsampling rate. This makes H-Net an appealing target for domain-aware compression, since text, code, and formula-like sequences can have different local information densities.
+
+This report evaluates a simple hypothesis: a lightweight Entropy Head can predict a local ratio parameter $N$ from model states and use it to allocate less compression, or more compute, to harder regions. The strict version of this hypothesis is that $N$ should directly improve H-Net chunking. The broader version is that $N$ can serve as a useful entropy-conditioned compute signal.
+
+Our experiments support the broader hypothesis but not the strict one. We tested several ways to inject Entropy Head predictions into a pretrained H-Net router, including soft boundary shifts, budgeted boundary masks, native ratio-loss training, input adapters before the router, and add-only boundary insertion. These approaches either tracked the baseline too closely or degraded quality when their routing effect became large. The strongest positive result came from v18, which leaves chunking untouched and instead uses $N$ to gate a small residual correction to the final logits.
+
+Our contributions are:
+\begin{itemize}
+    \item A contrastive three-domain byte-level dataset for evaluating domain-dependent compression behavior.
+    \item A lightweight Entropy Head that predicts a local $N$ signal from model states.
+    \item A systematic negative study of post-hoc chunking/routing interventions in a pretrained H-Net.
+    \item A residual-compute variant showing that the predicted entropy-conditioned $N$ signal can improve validation loss and BPB.
+\end{itemize}
+
+\section{Method}
+
+\paragraph{Baseline H-Net fine-tuning.}
+We use the public pretrained \texttt{cartesia-ai/hnet\_1stage\_L} checkpoint~\citep{cartesiahnet}. The baseline is fine-tuned on the same contrastive corpus without any Entropy Head or routing intervention. All comparisons in this report use validation loss and bits per byte (BPB).
+
+\paragraph{Entropy Head.}
+The Entropy Head predicts a local target ratio $N$ for each byte position or short window. It is trained with auxiliary guidance losses derived from local entropy and token-level language-model loss. Low predicted $N$ is interpreted as a request for more local processing; high predicted $N$ is interpreted as a request to stay closer to the baseline computation.
+
+\paragraph{Post-hoc chunking interventions.}
+We first attempted to use $N$ as a direct control signal for H-Net chunking. The tested mechanisms included probability/logit nudges to the router, budgeted replacement of the hard boundary mask, native ratio-loss training, a small input adapter before the native router, and add-only boundary insertion. Table~\ref{tab:chunking_attempts} summarizes the outcome. The main pattern was consistent: weak interventions left the validation curves nearly unchanged, while stronger interventions changed routing but did not improve quality.
+
+\begin{table}[t]
+    \centering
+    \caption{Summary of chunking/routing interventions. These variants target the strict dynamic-chunking hypothesis.}
+    \label{tab:chunking_attempts}
+    \resizebox{\linewidth}{!}{\input{tables/chunking_attempts.tex}}
+\end{table}
+
+\paragraph{Residual-compute variant.}
+The v18 variant keeps native H-Net routing unchanged. Instead, after the H-Net forward pass produces baseline logits $z$, a zero-initialized adapter predicts a small logit correction $\Delta z$. The Entropy Head prediction is converted into a gate
+\begin{equation}
+    g(N) = \mathrm{clip}\left(\frac{N_{\mathrm{default}} - N}{N_{\mathrm{default}} - N_{\mathrm{min}}}, 0, 1\right),
+\end{equation}
+and the final logits are
+\begin{equation}
+    z_{\mathrm{final}} = z + \alpha \, g(N) \, \Delta z .
+\end{equation}
+Thus, low $N$ yields a stronger correction, while high $N$ leaves the model close to baseline. In the archived run, $\alpha=0.25$ after a 1000-step warmup, and the applied residual RMS is capped relative to the baseline logit RMS. This is not a pure dynamic-chunking method; it is an entropy-conditioned adaptive-compute adapter.
+
+\section{Experimental setup}
+
+\paragraph{Dataset.}
+We build a 74.99 MiB byte-level corpus with three domains: TinyStories~\citep{eldan2023tinystories}, Python code from CodeParrot Clean~\citep{codeparrotclean}, and LaTeX-style mathematical formulas~\citep{ddrgmathformulas}. The split uses a 95\% train ratio and seed 1337. Table~\ref{tab:dataset} summarizes the generated data.
+
+\begin{table}[t]
+    \centering
+    \caption{Contrastive mini-dataset used for all fine-tuning experiments.}
+    \label{tab:dataset}
+    \resizebox{\linewidth}{!}{\input{tables/dataset_summary.tex}}
+\end{table}
+
+\paragraph{Training configuration.}
+All runs use the one-stage H-Net checkpoint, sequence length 256, microbatch size 1, and gradient accumulation over 8 microbatches. The baseline trains the original H-Net. Entropy variants add the Entropy Head and, for v18, the residual-compute adapter. The training curves use the archived 15k v18 run; the paired checkpoint result uses the clean v18 and baseline checkpoints at step 19k.
+
+\paragraph{Evaluation.}
+We report validation loss and BPB on the same three-domain validation split. For paired checkpoint evaluation, we use 200 held-out batches per domain, 600 total paired batches, and 5000 bootstrap resamples.
+
+\section{Results}
+
+\paragraph{Residual compute improves validation loss and BPB.}
+Figure~\ref{fig:v18_main} compares the archived v18 run to the baseline through 15k steps. At step 15k, v18 improves overall validation loss from 0.9330 to 0.9215 and BPB from 1.3460 to 1.3294. Table~\ref{tab:main_results} shows that the improvement is present in all three domains.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\linewidth]{figures/v18_val_loss_bpb.pdf}
+    \caption{Validation loss and BPB for the baseline H-Net and the archived v18 residual-compute run.}
+    \label{fig:v18_main}
+\end{figure}
+
+\begin{table}[t]
+    \centering
+    \caption{Validation metrics at step 15k. $\Delta$ is v18 minus baseline, so negative values are better.}
+    \label{tab:main_results}
+    \resizebox{\linewidth}{!}{\input{tables/main_results_15k.tex}}
+\end{table}
+
+The clean step-19k checkpoints confirm the result under paired held-out evaluation. Table~\ref{tab:paired_v18} shows that v18 improves overall loss by $-0.01179$ and BPB by $-0.01701$ relative to the matched baseline checkpoint. The bootstrap 95\% confidence interval for the overall loss difference is entirely below zero, and v18 has lower loss on 562 of 600 paired batches.
+
+\begin{table}[t]
+    \centering
+    \caption{Paired held-out evaluation at step 19k. $\Delta$ is v18 minus baseline; negative values are better.}
+    \label{tab:paired_v18}
+    \resizebox{\linewidth}{!}{\input{tables/paired_v18_step_019000.tex}}
+\end{table}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\linewidth]{figures/v18_domain_losses.pdf}
+    \caption{Per-domain validation loss. The archived v18 run improves all three domains at step 15k, with the largest gain on LaTeX math.}
+    \label{fig:domain_losses}
+\end{figure}
+
+\paragraph{The residual path stays small but active.}
+The v18 adapter is not simply overwhelming the pretrained model. At step 15k, the residual strength is 0.25, the mean gate is 0.176, and the applied residual RMS is only 0.0031 of the logit RMS. Figure~\ref{fig:compute_diagnostics} and Table~\ref{tab:compute_diagnostics} show that the Entropy Head maintains a nontrivial distribution over $N$ while applying a small correction.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\linewidth]{figures/v18_compute_diagnostics.pdf}
+    \caption{v18 compute diagnostics. The predicted $N$ signal remains non-collapsed, and the applied residual correction remains small.}
+    \label{fig:compute_diagnostics}
+\end{figure}
+
+\begin{table}[t]
+    \centering
+    \caption{Key v18 residual-compute diagnostics at step 15k.}
+    \label{tab:compute_diagnostics}
+    \input{tables/compute_diagnostics.tex}
+\end{table}
+
+\paragraph{Direct chunking interventions were not successful.}
+Paired held-out evaluations for representative routing-based variants favored the baseline by a clear margin. Table~\ref{tab:paired_negative} reports two examples. These results align with the broader log history: when post-hoc routing interventions had little forward effect, they tracked the baseline; when they changed routing substantially, they tended to harm or fail to improve validation loss.
+
+\begin{table}[t]
+    \centering
+    \caption{Paired held-out evaluation for representative negative routing variants. $\Delta$ loss is candidate minus baseline; positive values favor the baseline.}
+    \label{tab:paired_negative}
+    \resizebox{\linewidth}{!}{\input{tables/paired_negative_results.tex}}
+\end{table}
+
+\section{Discussion and limitations}
+
+The strict dynamic-chunking hypothesis is not validated by these experiments. H-Net's router and smoothing mechanism are trained jointly in the original model~\citep{hwang2025dynamic}. Our results suggest that post-hoc modification of this routing policy in a pretrained checkpoint is brittle: small changes do not matter enough, and large changes disrupt a segmentation policy that the rest of the model already relies on.
+
+The v18 result supports a different, broader conclusion. The Entropy Head's predicted $N$ is useful as an adaptive compute signal, even when it does not directly change chunk boundaries. This is closer to a gated residual adapter than to pure H-Net dynamic chunking. We therefore frame v18 as evidence that entropy-conditioned compute allocation can help a pretrained byte-level hierarchical model, not as evidence that post-hoc chunking control improves H-Net.
+
+The main positive result is no longer only a TensorBoard-curve observation: the clean 19k checkpoints also pass a paired held-out comparison with a bootstrap confidence interval entirely below zero. However, we still report a single model scale and one contrastive corpus, so generality across H-Net sizes, sequence lengths, and data mixtures remains future work.
+
+\section{Conclusion}
+
+We evaluated Entropy Head control of a pretrained H-Net under two interpretations of adaptive $N$. Direct use of $N$ to control chunking/routing did not yield a reliable improvement. In contrast, using $N$ as a gate for a small residual-compute adapter improved validation loss and BPB on the current three-domain corpus. Future work should either train dynamic chunking jointly from earlier stages or introduce stronger distillation and regularization if a strict chunking-positive result is required.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\appendix
+
+\section{Additional reproducibility details}
+
+The report assets are generated by \path{scripts/build_report_assets.py}. The archived 15k v18 curves are stored under:
+\begin{center}
+\small\path{reports/training/generated/hnet_entropy_v18_saved_logs_20260511_120105}
+\end{center}
+The clean v18 paired evaluation is stored under:
+\begin{center}
+\small\path{reports/training/generated/hnet_entropy_v18_residual_compute/checkpoint_pair_eval_step_019000.json}
+\end{center}
+The negative paired evaluations are stored under:
+\begin{center}
+\small\path{reports/training/generated/hnet_entropy_v12} and \path{reports/training/generated/hnet_entropy_v16_from_original}.
+\end{center}
+
+\section{NeurIPS checklist}
+
+The checklist is included from the official NeurIPS 2026 template and should be finalized before submission.
+
+\input{checklist.tex}
+
+\end{document}

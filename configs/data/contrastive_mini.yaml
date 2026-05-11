@@ -1,0 +1,52 @@
+seed: 1337
+target_total_size_mb: 75
+target_domain_size_mb: 25
+train_ratio: 0.95
+shuffle_buffer_size: 10000
+output_dir: data/processed/contrastive_mini
+report_dir: reports/data/generated/contrastive_mini
+cache_dir: data/raw/huggingface_cache
+interim_dir: data/interim/contrastive_mini
+raw_sample_dir: data/raw/source_samples
+
+normalization:
+  min_chars:
+    natural_language: 80
+    python_code: 120
+    latex_math: 20
+  max_chars:
+    natural_language: 8000
+    python_code: 20000
+    latex_math: 4000
+  sample_separator: "\n<|endofsample|>\n"
+  newline_normalization: "\n"
+
+sources:
+  natural_language:
+    repo_id: roneneldan/TinyStories
+    split: train
+    text_fields:
+      - text
+      - story
+      - content
+      - sentence
+  python_code:
+    repo_id: codeparrot/codeparrot-clean
+    split: train
+    text_fields:
+      - content
+      - code
+      - text
+    language_field_candidates:
+      - language
+      - lang
+    allowed_languages:
+      - python
+  latex_math:
+    repo_id: ddrg/math_formulas
+    split: train
+    text_fields:
+      - text
+      - formula
+      - latex
+      - equation

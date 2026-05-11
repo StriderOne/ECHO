@@ -1,0 +1,49 @@
+seed: 1337
+device: cuda
+dtype: bfloat16
+
+paths:
+  data_dir: data/processed/contrastive_mini
+  model_dir: models/cartesia-ai
+  config_dir: models/hnet_configs
+  report_dir: reports/training/generated/hnet_baseline
+  checkpoint_dir: checkpoints/hnet_baseline
+  tensorboard_dir: runs/hnet_baseline
+
+models:
+  - name: hnet_1stage_L
+    repo_id: cartesia-ai/hnet_1stage_L
+    checkpoint_file: hnet_1stage_L.pt
+    config_url: https://raw.githubusercontent.com/goombalab/hnet/main/configs/hnet_1stage_L.json
+  - name: hnet_2stage_L
+    repo_id: cartesia-ai/hnet_2stage_L
+    checkpoint_file: hnet_2stage_L.pt
+    config_url: https://raw.githubusercontent.com/goombalab/hnet/main/configs/hnet_2stage_L.json
+
+data:
+  train_files:
+    - natural_language_train.txt
+    - python_code_train.txt
+    - latex_math_train.txt
+  val_files:
+    natural_language: natural_language_val.txt
+    python_code: python_code_val.txt
+    latex_math: latex_math_val.txt
+
+sweep:
+  sequence_lengths: [256, 512, 1024]
+  microbatches: [1, 2]
+
+training:
+  model_name: hnet_1stage_L
+  sequence_length: 256
+  microbatch_size: 1
+  gradient_accumulation_steps: 8
+  max_steps: 30000
+  validation_interval: 100
+  validation_batches: 12
+  checkpoint_every_steps: 1000
+  learning_rate: 1.0e-5
+  weight_decay: 0.1
+  grad_clip_norm: 1.0
+  save_best_checkpoint: true

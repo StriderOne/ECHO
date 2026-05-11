@@ -1,0 +1,95 @@
+seed: 1337
+device: cuda
+dtype: bfloat16
+
+paths:
+  data_dir: data/processed/contrastive_mini
+  model_dir: models/cartesia-ai
+  config_dir: models/hnet_configs
+  report_dir: reports/training/generated/hnet_entropy_v18_residual_compute
+  checkpoint_dir: checkpoints/hnet_entropy_v18_residual_compute
+  tensorboard_dir: runs/hnet_entropy_v18_residual_compute
+
+models:
+  - name: hnet_1stage_L
+    repo_id: cartesia-ai/hnet_1stage_L
+    checkpoint_file: hnet_1stage_L.pt
+    config_url: https://raw.githubusercontent.com/goombalab/hnet/main/configs/hnet_1stage_L.json
+  - name: hnet_2stage_L
+    repo_id: cartesia-ai/hnet_2stage_L
+    checkpoint_file: hnet_2stage_L.pt
+    config_url: https://raw.githubusercontent.com/goombalab/hnet/main/configs/hnet_2stage_L.json
+
+data:
+  train_files:
+    - natural_language_train.txt
+    - python_code_train.txt
+    - latex_math_train.txt
+  val_files:
+    natural_language: natural_language_val.txt
+    python_code: python_code_val.txt
+    latex_math: latex_math_val.txt
+
+sweep:
+  sequence_lengths: [256, 512, 1024]
+  microbatches: [1, 2]
+
+entropy_head:
+  enabled: true
+  window_size: 32
+  hidden_dim: 128
+  min_n: 1.25
+  max_n: 2.8
+  default_n: 1.8
+  router_bias_strength: 1.0
+  router_target_mix: 0.2
+  router_delta_strength: 0.0
+  router_delta_l2_alpha: 0.0
+  router_prob_nudge_max_shift: 0.35
+  router_input_adapter_strength: 0.0
+  router_input_adapter_warmup_steps: 0
+  router_input_adapter_max_rms_fraction: 0.25
+  residual_compute_strength: 0.25
+  residual_compute_warmup_steps: 1000
+  residual_compute_hidden_dim: 128
+  residual_compute_max_rms_fraction: 0.08
+  residual_compute_gate_l1_alpha: 0.01
+  entropy_prior_strength: 0.5
+  target_residual_scale: 0.5
+  router_budget_strength: 0.0
+  router_budget_min_boundaries: 1
+  router_budget_anchor_to_base: false
+  router_budget_keep_base: false
+  router_budget_max_change_fraction: 0.2
+  router_budget_warmup_steps: 0
+  router_intervention_mode: residual_compute
+  router_soft_only: false
+  router_soft_strength: 0.0
+  router_soft_warmup_steps: 0
+  router_selected_prob_strength: 0.0
+  router_selected_prob_warmup_steps: 0
+  router_selected_prob_max_shift: 0.6
+  adaptive_ratio_loss_alpha: 0.05
+  entropy_guidance_loss_alpha: 0.2
+  lm_guidance_loss_alpha: 0.8
+  target_n_min_std: 0.15
+  target_n_std_loss_alpha: 0.1
+  target_rate_balance_strength: 0.0
+  head_learning_rate: 3.0e-4
+  router_learning_rate: 5.0e-5
+  freeze_backbone_steps: 0
+
+training:
+  model_name: hnet_1stage_L
+  sequence_length: 256
+  microbatch_size: 1
+  gradient_accumulation_steps: 8
+  max_steps: 19000
+  validation_interval: 100
+  validation_batches: 12
+  checkpoint_every_steps: 0
+  checkpoint_save_steps: [15000, 19000]
+  learning_rate: 1.0e-5
+  weight_decay: 0.1
+  grad_clip_norm: 1.0
+  save_best_checkpoint: true

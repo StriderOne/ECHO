@@ -1,0 +1,11 @@
+\begin{tabular}{lll}
+\toprule
+Variant & Mechanism & Outcome \\
+\midrule
+v9 & Budgeted boundary-mask routing & Strong routing effect; over-compressed and degraded loss. \\
+v10--v11 & Baseline-anchored/add-only routing with loss guidance & Real route changes, but no reliable quality gain. \\
+v12--v13 & Soft boundary and selected-confidence intervention & Too close to baseline; paired eval favored baseline. \\
+v14--v16 & Native ratio loss and router-input adapter & More paper-faithful, but either baseline-like or worse. \\
+v17 & Add-only boundary insertion & Changed routing and reduced effective N, but did not improve overall loss. \\
+\bottomrule
+\end{tabular}

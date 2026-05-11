@@ -1,0 +1,68 @@
+\relax 
+\providecommand\hyper@newdestlabel[2]{}
+\providecommand\HyperFirstAtBeginDocument{\AtBeginDocument}
+\HyperFirstAtBeginDocument{\ifx\hyper@anchor\@undefined
+\global\let\oldcontentsline\contentsline
+\gdef\contentsline#1#2#3#4{\oldcontentsline{#1}{#2}{#3}}
+\global\let\oldnewlabel\newlabel
+\gdef\newlabel#1#2{\newlabelxx{#1}#2}
+\gdef\newlabelxx#1#2#3#4#5#6{\oldnewlabel{#1}{{#2}{#3}}}
+\AtEndDocument{\ifx\hyper@anchor\@undefined
+\let\contentsline\oldcontentsline
+\let\newlabel\oldnewlabel
+\fi}
+\fi}
+\global\let\hyper@last\relax 
+\gdef\HyperFirstAtBeginDocument#1{#1}
+\providecommand\HyField@AuxAddToFields[1]{}
+\providecommand\HyField@AuxAddToCoFields[2]{}
+\citation{hwang2025dynamic}
+\@writefile{toc}{\contentsline {section}{\numberline {1}Introduction}{1}{section.1}\protected@file@percent }
+\citation{cartesiahnet}
+\citation{eldan2023tinystories}
+\citation{codeparrotclean}
+\citation{ddrgmathformulas}
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Summary of chunking/routing interventions. These variants target the strict dynamic-chunking hypothesis.}}{2}{table.1}\protected@file@percent }
+\newlabel{tab:chunking_attempts}{{1}{2}{Summary of chunking/routing interventions. These variants target the strict dynamic-chunking hypothesis}{table.1}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {2}Method}{2}{section.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Baseline H-Net fine-tuning.}{2}{section*.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Entropy Head.}{2}{section*.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Post-hoc chunking interventions.}{2}{section*.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Residual-compute variant.}{2}{section*.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {3}Experimental setup}{2}{section.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Dataset.}{2}{section*.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Training configuration.}{2}{section*.6}\protected@file@percent }
+\citation{hwang2025dynamic}
+\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces Contrastive mini-dataset used for all fine-tuning experiments.}}{3}{table.2}\protected@file@percent }
+\newlabel{tab:dataset}{{2}{3}{Contrastive mini-dataset used for all fine-tuning experiments}{table.2}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Validation loss and BPB for the baseline H-Net and the archived v18 residual-compute run.}}{3}{figure.1}\protected@file@percent }
+\newlabel{fig:v18_main}{{1}{3}{Validation loss and BPB for the baseline H-Net and the archived v18 residual-compute run}{figure.1}{}}
+\@writefile{toc}{\contentsline {paragraph}{Evaluation.}{3}{section*.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4}Results}{3}{section.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Residual compute improves validation loss and BPB.}{3}{section*.8}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{The residual path stays small but active.}{3}{section*.9}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Direct chunking interventions were not successful.}{3}{section*.10}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {5}Discussion and limitations}{3}{section.5}\protected@file@percent }
+\bibstyle{plainnat}
+\bibdata{references}
+\bibcite{cartesiahnet}{{1}{2025}{{Cartesia AI}}{{}}}
+\bibcite{codeparrotclean}{{2}{2021}{{CodeParrot}}{{}}}
+\bibcite{ddrgmathformulas}{{3}{2024}{{DDRG}}{{}}}
+\bibcite{eldan2023tinystories}{{4}{2023}{{Eldan and Li}}{{}}}
+\bibcite{hwang2025dynamic}{{5}{2025}{{Hwang et~al.}}{{Hwang, Wang, and Gu}}}
+\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Validation metrics at step 15k. $\Delta $ is v18 minus baseline, so negative values are better.}}{4}{table.3}\protected@file@percent }
+\newlabel{tab:main_results}{{3}{4}{Validation metrics at step 15k. $\Delta $ is v18 minus baseline, so negative values are better}{table.3}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces Paired held-out evaluation at step 19k. $\Delta $ is v18 minus baseline; negative values are better.}}{4}{table.4}\protected@file@percent }
+\newlabel{tab:paired_v18}{{4}{4}{Paired held-out evaluation at step 19k. $\Delta $ is v18 minus baseline; negative values are better}{table.4}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {6}Conclusion}{4}{section.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {A}Additional reproducibility details}{4}{appendix.A}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Per-domain validation loss. The archived v18 run improves all three domains at step 15k, with the largest gain on LaTeX math.}}{5}{figure.2}\protected@file@percent }
+\newlabel{fig:domain_losses}{{2}{5}{Per-domain validation loss. The archived v18 run improves all three domains at step 15k, with the largest gain on LaTeX math}{figure.2}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces v18 compute diagnostics. The predicted $N$ signal remains non-collapsed, and the applied residual correction remains small.}}{5}{figure.3}\protected@file@percent }
+\newlabel{fig:compute_diagnostics}{{3}{5}{v18 compute diagnostics. The predicted $N$ signal remains non-collapsed, and the applied residual correction remains small}{figure.3}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {B}NeurIPS checklist}{5}{appendix.B}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces Key v18 residual-compute diagnostics at step 15k.}}{6}{table.5}\protected@file@percent }
+\newlabel{tab:compute_diagnostics}{{5}{6}{Key v18 residual-compute diagnostics at step 15k}{table.5}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces Paired held-out evaluation for representative negative routing variants. $\Delta $ loss is candidate minus baseline; positive values favor the baseline.}}{6}{table.6}\protected@file@percent }
+\newlabel{tab:paired_negative}{{6}{6}{Paired held-out evaluation for representative negative routing variants. $\Delta $ loss is candidate minus baseline; positive values favor the baseline}{table.6}{}}
+\gdef \@abspage@last{12}

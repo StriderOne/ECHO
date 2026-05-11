@@ -1,0 +1,21 @@
+name: echo-contrastive-data
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pip
+  - pip:
+      - datasets>=3.1.0
+      - huggingface_hub>=0.30.0
+      - numpy>=1.26
+      - pandas>=2.2
+      - ninja>=1.13
+      - nvidia-cuda-cccl==13.0.85
+      - nvidia-cuda-nvcc==13.0.88
+      - pyarrow>=16.1
+      - psutil>=7.0
+      - pyyaml>=6.0
+      - pylatexenc>=2.10
+      - tensorboard>=2.18
+      - torch>=2.5.1
+      - tqdm>=4.66
